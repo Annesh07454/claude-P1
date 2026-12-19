@@ -3,6 +3,7 @@ name: read-only-review
 description: Inspect a code review project without modifying source files. Use when checking findings, evidence, tests, and review completeness.
 context: fork
 agent: Explore
+allowed-tools: Read, Grep, Glob
 ---
 
 # Read-Only Code Review Skill
@@ -11,7 +12,7 @@ Inspect the code review project independently in a forked Explore context.
 
 ## Purpose
 
-Review the project and report findings without changing project files.
+Review the code review project and report findings without changing project files.
 
 ## Instructions
 
@@ -37,4 +38,3 @@ Provide:
 - Supporting evidence
 - Uncertain claims requiring review
 - Missing tests or evidence
-

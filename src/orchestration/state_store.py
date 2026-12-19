@@ -1,5 +1,6 @@
 import json
 import sqlite3
+from datetime import datetime, timezone
 from pathlib import Path
 
 
@@ -18,6 +19,61 @@ class TieredStateStore:
                     description TEXT NOT NULL
                 )
             """)
+            connection.execute("""
+                CREATE TABLE IF NOT EXISTS runs (
+                    run_id TEXT PRIMARY KEY,
+                    created_at TEXT NOT NULL
+                )
+            """)
+
+    def register_run(self, run_id, created_at=None):
+        if created_at is None:
+            created_at = datetime.now(timezone.utc)
+
+        if isinstance(created_at, datetime):
+            created_at = created_at.astimezone(timezone.utc).isoformat()
+
+        with sqlite3.connect(self.database_path) as connection:
+            connection.execute(
+                "INSERT OR IGNORE INTO runs (run_id, created_at) VALUES (?, ?)",
+                (run_id, created_at),
+            )
+
+    def choose_run(self, stale_after_seconds=3600, now=None):
+        if now is None:
+            now = datetime.now(timezone.utc)
+
+        if now.tzinfo is None:
+            now = now.replace(tzinfo=timezone.utc)
+
+        with sqlite3.connect(self.database_path) as connection:
+            row = connection.execute(
+                "SELECT run_id, created_at FROM runs ORDER BY created_at DESC LIMIT 1"
+            ).fetchone()
+
+        if row is None:
+            return {
+                "decision": "fresh",
+                "run_id": None,
+                "age_seconds": None,
+            }
+
+        run_id, created_at = row
+        created = datetime.fromisoformat(created_at)
+        age_seconds = max(0, (now - created).total_seconds())
+
+        if age_seconds <= stale_after_seconds:
+            decision = "resume"
+            selected_run_id = run_id
+        else:
+            decision = "fresh"
+            selected_run_id = None
+
+        return {
+            "decision": decision,
+            "run_id": selected_run_id,
+            "age_seconds": age_seconds,
+        }
 
     def add_defect(self, run_id, defect):
         with sqlite3.connect(self.database_path) as connection:

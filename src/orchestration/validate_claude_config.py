@@ -1,4 +1,3 @@
-
 from pathlib import Path
 import sys
 
@@ -10,72 +9,74 @@ required_files = [
     ".claude/rules/testing.md",
     ".claude/commands/review-check.md",
     ".claude/skills/read-only-review/SKILL.md",
+    ".claude/skills/javascript-best-practices/SKILL.md",
 ]
 
 errors = []
 
+
+def read_file(relative_path):
+    path = ROOT / relative_path
+    if not path.is_file():
+        errors.append(f"Missing file: {relative_path}")
+        return ""
+    return path.read_text()
+
+
 for filename in required_files:
-    if not (ROOT / filename).is_file():
-        errors.append(f"Missing file: {filename}")
+    read_file(filename)
 
-# Validate CLAUDE.md imports
-claude_file = ROOT / "CLAUDE.md"
-
-if claude_file.exists():
-    content = claude_file.read_text()
-
-    for imported_file in [
-        ".claude/rules/typescript.md",
-        ".claude/rules/testing.md",
-    ]:
-        if f"@{imported_file}" not in content:
-            errors.append(f"Missing import: {imported_file}")
-
-# Validate YAML frontmatter in rules
-for filename in [
+claude_content = read_file("CLAUDE.md")
+for imported_file in [
     ".claude/rules/typescript.md",
     ".claude/rules/testing.md",
 ]:
-    path = ROOT / filename
+    if f"@{imported_file}" not in claude_content:
+        errors.append(f"Missing import: {imported_file}")
 
-    if path.exists():
-        content = path.read_text()
+expected_paths = {
+    ".claude/rules/typescript.md": "src/**/*.ts",
+    ".claude/rules/testing.md": "tests/**/*",
+}
 
-        if not content.startswith("---\n"):
-            errors.append(f"Missing YAML frontmatter: {filename}")
-        elif "\n---\n" not in content[4:]:
-            errors.append(f"Unclosed YAML frontmatter: {filename}")
-        elif "paths:" not in content.split("\n---\n", 1)[0]:
-            errors.append(f"Missing paths field: {filename}")
+for filename, expected_path in expected_paths.items():
+    content = read_file(filename)
+    if not content.startswith("---\n") or "\n---\n" not in content[4:]:
+        errors.append(f"Invalid YAML frontmatter: {filename}")
+        continue
 
-# Validate forked read-only skill
-skill_file = ROOT / ".claude/skills/read-only-review/SKILL.md"
+    frontmatter = content.split("\n---\n", 1)[0]
+    if "paths:" not in frontmatter:
+        errors.append(f"Missing paths field: {filename}")
+    if expected_path not in frontmatter:
+        errors.append(f"Missing path scope {expected_path}: {filename}")
 
-if skill_file.exists():
-    skill_content = skill_file.read_text()
+command = read_file(".claude/commands/review-check.md")
+if not command.startswith("---\n") or "description:" not in command:
+    errors.append("Slash command missing YAML description frontmatter")
+if "Review" not in command:
+    errors.append("Slash command missing review instructions")
 
-    if not skill_content.startswith("---\n"):
-        errors.append("Skill missing YAML frontmatter")
-    else:
-        parts = skill_content.split("\n---\n", 1)
-        if len(parts) < 2:
-            errors.append("Skill YAML frontmatter is not closed")
-        else:
-            frontmatter = parts[0]
-
-            if "context: fork" not in frontmatter:
-                errors.append("Skill missing context: fork")
-
-            if "agent: Explore" not in frontmatter:
-                errors.append("Skill missing agent: Explore")
-
-    for required_text in [
-        "Do not edit source files",
-        "Do not delete or overwrite files",
-        "Do not execute destructive commands",
+skill = read_file(".claude/skills/read-only-review/SKILL.md")
+if not skill.startswith("---\n") or "\n---\n" not in skill[4:]:
+    errors.append("Skill has invalid YAML frontmatter")
+else:
+    frontmatter = skill.split("\n---\n", 1)[0]
+    for required in [
+        "context: fork",
+        "agent: Explore",
+        "allowed-tools: Read, Grep, Glob",
     ]:
-        if required_text.lower() not in skill_content.lower():
-            errors.append(f"Skill missing restriction: {required_text}")
+        if required not in frontmatter:
+            errors.append(f"Skill frontmatter missing: {required}")
+
+for required_text in [
+    "Do not edit source files",
+    "Do not delete or overwrite files",
+    "Do not execute destructive commands",
+]:
+    if required_text.lower() not in skill.lower():
+        errors.append(f"Skill missing restriction: {required_text}")
 
 if errors:
     print("VALIDATION FAILED")
@@ -85,4 +86,3 @@ if errors:
 
 print("OK")
 sys.exit(0)
-

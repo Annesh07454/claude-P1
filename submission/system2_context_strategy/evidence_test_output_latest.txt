@@ -1,0 +1,12 @@
+============================= test session starts ==============================
+platform linux -- Python 3.10.14, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python
+cachedir: .pytest_cache
+rootdir: /voc/work/cd14715-claude-code-classroom/project/starter
+plugins: anyio-4.10.0, langsmith-0.4.27, typeguard-4.3.0, Faker-25.2.0
+collecting ... collected 3 items
+
+tests/python/test_system2_evidence.py::test_context_evidence_files_exist PASSED [ 33%]
+tests/python/test_system2_evidence.py::test_context_budget_shows_reduction PASSED [ 66%]
+tests/python/test_system2_evidence.py::test_normal_and_control_evaluations_have_six_records PASSED [100%]
+
+============================== 3 passed in 0.17s ===============================

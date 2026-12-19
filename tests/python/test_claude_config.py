@@ -52,3 +52,33 @@ def test_skill_enforces_read_only_restrictions():
     assert "do not delete or overwrite files" in content
     assert "do not execute destructive commands" in content
 
+
+
+def test_claude_file_imports_modular_rules():
+    content = Path("CLAUDE.md").read_text()
+    assert "@.claude/rules/typescript.md" in content
+    assert "@.claude/rules/testing.md" in content
+
+
+def test_typescript_rule_has_correct_path_scope():
+    content = Path(".claude/rules/typescript.md").read_text()
+    frontmatter = content.split("\n---\n", 1)[0]
+    assert "src/**/*.ts" in frontmatter
+
+
+def test_testing_rule_has_correct_path_scope():
+    content = Path(".claude/rules/testing.md").read_text()
+    frontmatter = content.split("\n---\n", 1)[0]
+    assert "tests/**/*" in frontmatter
+
+
+def test_skill_declares_read_only_tools():
+    content = Path(".claude/skills/read-only-review/SKILL.md").read_text()
+    frontmatter = content.split("\n---\n", 1)[0]
+    assert "allowed-tools: Read, Grep, Glob" in frontmatter
+
+
+def test_javascript_best_practices_skill_exists():
+    skill = Path(".claude/skills/javascript-best-practices/SKILL.md")
+    assert skill.is_file()
+    assert "best practices" in skill.read_text().lower()

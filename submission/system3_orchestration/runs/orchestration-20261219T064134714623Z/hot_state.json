@@ -1,0 +1,9 @@
+[
+  {
+    "id": "D001",
+    "run_id": "orchestration-20261219T064134714623Z",
+    "status": "open",
+    "severity": "critical",
+    "description": "Authentication service failure"
+  }
+]

@@ -4,7 +4,42 @@ import { ClaimsLoop } from "./claims-loop.js";
 async function main() {
   const runId = `claims-${new Date().toISOString().replace(/[:.]/g, "-")}`;
 
-  const loop = new ClaimsLoop();
+  const loop = new ClaimsLoop({
+    evaluator: {
+      evaluate: (claim, turn, toolResults) => {
+        if (turn === 1) {
+          return {
+            stop_reason: "tool_use",
+            toolRequest: {
+              name: "verify_claim",
+              input: { claimId: claim.id }
+            }
+          };
+        }
+
+        const toolResult = toolResults[toolResults.length - 1];
+
+        const status =
+          claim.description.toLowerCase().includes("blocked")
+            ? "uncertain"
+            : claim.description.toLowerCase().includes("invalid")
+              ? "rejected"
+              : "verified";
+
+        return {
+          stop_reason: "end_turn",
+          result: {
+            claimId: claim.id,
+            status,
+            evidence: [
+              `Tool result: ${toolResult?.evidence.join(", ") ?? "No tool result available"}`,
+              "Final claim evaluation completed"
+            ]
+          }
+        };
+      }
+    }
+  });
 
   const result = loop.run([
     { id: "C1", description: "Valid claim" },

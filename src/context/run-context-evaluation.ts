@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { ContextManager, type ContextItem } from "./context-manager.js";
 
 async function main() {
-  const outputDir = "submission/system2_context";
+  const outputDir = "submission/system2_context_strategy";
   const runId = `context-${new Date().toISOString().replace(/[:.]/g, "-")}`;
 
   await mkdir(`${outputDir}/runs/${runId}`, { recursive: true });

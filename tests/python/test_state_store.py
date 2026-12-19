@@ -1,4 +1,5 @@
 import json
+from datetime import datetime, timezone, timedelta
 
 from src.orchestration.state_store import TieredStateStore
 
@@ -87,3 +88,48 @@ def test_forked_runs_are_isolated(tmp_path):
 
     assert [d["id"] for d in store.get_defects("parent")] == ["D1"]
     assert [d["id"] for d in store.get_defects("fork")] == ["D2"]
+
+
+def test_no_previous_run_starts_fresh(tmp_path):
+    store = TieredStateStore(tmp_path / "state.db")
+
+    result = store.choose_run()
+
+    assert result["decision"] == "fresh"
+    assert result["run_id"] is None
+
+
+def test_recent_run_is_resumed(tmp_path):
+    store = TieredStateStore(tmp_path / "state.db")
+    now = datetime(2026, 12, 19, 12, 0, tzinfo=timezone.utc)
+
+    store.register_run("recent-run", now - timedelta(minutes=30))
+
+    result = store.choose_run(now=now)
+
+    assert result["decision"] == "resume"
+    assert result["run_id"] == "recent-run"
+
+
+def test_stale_run_starts_fresh(tmp_path):
+    store = TieredStateStore(tmp_path / "state.db")
+    now = datetime(2026, 12, 19, 12, 0, tzinfo=timezone.utc)
+
+    store.register_run("stale-run", now - timedelta(hours=2))
+
+    result = store.choose_run(now=now)
+
+    assert result["decision"] == "fresh"
+    assert result["run_id"] is None
+
+
+def test_run_at_staleness_boundary_is_resumed(tmp_path):
+    store = TieredStateStore(tmp_path / "state.db")
+    now = datetime(2026, 12, 19, 12, 0, tzinfo=timezone.utc)
+
+    store.register_run("boundary-run", now - timedelta(hours=1))
+
+    result = store.choose_run(now=now)
+
+    assert result["decision"] == "resume"
+    assert result["run_id"] == "boundary-run"

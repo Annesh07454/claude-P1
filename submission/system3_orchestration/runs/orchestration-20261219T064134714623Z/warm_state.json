@@ -1,0 +1,9 @@
+[
+  {
+    "id": "D002",
+    "run_id": "orchestration-20261219T064134714623Z",
+    "status": "open",
+    "severity": "high",
+    "description": "API response timeout"
+  }
+]

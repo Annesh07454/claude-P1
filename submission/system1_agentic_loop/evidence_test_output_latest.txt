@@ -1,0 +1,16 @@
+============================= test session starts ==============================
+platform linux -- Python 3.10.14, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python
+cachedir: .pytest_cache
+rootdir: /voc/work/cd14715-claude-code-classroom/project/starter
+plugins: anyio-4.10.0, langsmith-0.4.27, typeguard-4.3.0, Faker-25.2.0
+collecting ... collected 7 items
+
+tests/python/test_system1_evidence.py::test_agentic_loop_evidence_files_exist PASSED [ 14%]
+tests/python/test_system1_evidence.py::test_run_artifact_contains_valid_json PASSED [ 28%]
+tests/python/test_system1_evidence.py::test_stop_reason_trace_contains_valid_json PASSED [ 42%]
+tests/python/test_system1_evidence.py::test_every_claim_has_tool_use_then_end_turn PASSED [ 57%]
+tests/python/test_system1_evidence.py::test_tool_use_records_execution PASSED [ 71%]
+tests/python/test_system1_evidence.py::test_final_routing_matches_trace PASSED [ 85%]
+tests/python/test_system1_evidence.py::test_all_evidence_uses_same_run_id PASSED [100%]
+
+============================== 7 passed in 0.26s ===============================
