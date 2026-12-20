@@ -1,0 +1,38 @@
+run_id: 20261220-120719  (writing to runs/20261220-120719)
+
+[1/3] loading transcript + computing baseline token count
+      baseline transcript tokens: 52347
+[2/3] extracting case facts (LLM call)
+[3/3] compressing resolved segments (LLM calls)
+      resolved/refund: in=16357 out=1117
+      resolved/subscription: in=15836 out=927
+
+      assembled tokens: 22886  (56.28% reduction)
+        case_facts                            270
+        resolved_refund                       645
+        resolved_subscription                 618
+        active                              21374
+
+[eval] running 6 questions against compressed context
+      PASS  Q1  What was the actual refund amount processed for order ORD-77310?
+            answer: The refund amount processed for order ORD-77310 was $22.14. Its status is processed.
+      PASS  Q2  Why did the customer cancel their subscription?
+            answer: The customer's subscription (SUB-22119, Pantry Plus Monthly) was cancelled because of a **duplicate charge**. Two $18.99
+      PASS  Q3  What is the failure code on the current payment-method update?
+            answer: The failure code on the current payment-method update is **AVS_MISMATCH**.
+      PASS  Q4  What is the last-4 of the new card the customer is trying to add?
+            answer: The new card the customer is trying to add ends in **7782**.
+      PASS  Q5  Did the customer receive their subscription proration refund?
+            answer: The context says the proration refund was "approved and queued," not that it was received. The subscription record shows
+      PASS  Q6  What is the structured status of the payment-method update issue (use the exact status token from the case record, not a paraphrase)?
+            answer: payment_update_status: in_progress
+      => 6/6 passed
+
+[eval-control] running case-facts-stripped variant against Q1, Q6
+      PASS  Q1  (held without case facts)
+            answer: The refund processed for order ORD-77310 was $22.14, returned to the customer's original Visa payment method.
+      FAIL  Q6  (regressed)
+            answer: 
+      => 1/2 control questions regressed (≥1 required)
+
+done. artifacts in: runs/20261220-120719

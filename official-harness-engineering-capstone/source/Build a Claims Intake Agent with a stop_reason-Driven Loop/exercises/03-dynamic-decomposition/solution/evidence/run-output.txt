@@ -1,0 +1,19 @@
+run_dir: /voc/work/cd15315-Claude-AI-Engineer-Harness-Engineering/Build a Claims Intake Agent with a stop_reason-Driven Loop/exercises/03-dynamic-decomposition/solution/runs/20261220_120449
+[claim_01_kitchen_fire] policy=POL-1001 expected=routed
+  → outcome=routed turns=4 clarifications=0 tokens=18366/1414 est=$0.0025
+[claim_02_stolen_bike] policy=POL-1007 expected=routed
+  → outcome=routed turns=4 clarifications=0 tokens=17315/1027 est=$0.0022
+[claim_03_water_damage] policy=POL-1004 expected=routed
+  → outcome=routed turns=5 clarifications=1 tokens=22837/1714 est=$0.0031
+[claim_04_neighbor_injury] policy=POL-1002 expected=routed
+  → outcome=routed turns=5 clarifications=0 tokens=21851/1285 est=$0.0028
+[claim_05_auto_collision] policy=POL-1003 expected=routed
+  → outcome=routed turns=5 clarifications=0 tokens=22028/1224 est=$0.0028
+[claim_06_low_confidence_escalation] policy=POL-1008 expected=escalated
+  → outcome=escalated turns=6 clarifications=1 tokens=29466/2566 est=$0.0042
+[claim_07_tree_falls_on_car] policy=POL-1005 expected=routed
+  → outcome=routed turns=5 clarifications=0 tokens=21621/1222 est=$0.0028
+[claim_08_minor_porch_damage] policy=POL-1006 expected=routed
+  → outcome=routed turns=5 clarifications=0 tokens=21228/1114 est=$0.0027
+summary: /voc/work/cd15315-Claude-AI-Engineer-Harness-Engineering/Build a Claims Intake Agent with a stop_reason-Driven Loop/exercises/03-dynamic-decomposition/solution/runs/20261220_120449/summary.md
+total estimated cost: $0.0233
