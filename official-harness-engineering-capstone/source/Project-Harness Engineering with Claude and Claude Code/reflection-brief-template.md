@@ -17,7 +17,7 @@
 
 **1. Loop control.**
 
-The water-damage claim trace recorded `tool_use → tool_use → tool_use → tool_use → end_turn`. The function `run_agentic_loop()` in `claims_intake/loop.py` continues when the API stop reason is `tool_use` and stops when it is `end_turn`. This allows the model to decide dynamically when another tool call is needed. Evidence: `evidence/claim_03_water_damage.jsonl`.
+The water-damage claim trace recorded `tool_use → tool_use → tool_use → tool_use → end_turn`. The function `run()` in `claims_intake/loop.py` continues when the API stop reason is `tool_use` and stops when it is `end_turn`. This allows the model to decide dynamically when another tool call is needed. Evidence: `evidence/claim_03_water_damage.jsonl`.
 
 **2. Anti-pattern.**
 
@@ -67,7 +67,7 @@ The warm SQLite database contained 40 defects, and the shift run selected 17 def
 
 **12. Recovery.**
 
-The recovery threshold is 30 minutes. A run with no steps or a completed run starts fresh; an incomplete run resumes when its last step is within 30 minutes, while an older run starts fresh. Starting fresh with the existing findings injected as a manifest summary avoids relying on stale partial state while retaining useful previous work. Tests cover 1, 29, 30, and 31-minute cases. Evidence: `shift_monitor/recovery.py` and `evidence/pytest-output.txt`.
+The recovery threshold is 30 minutes. A run with no steps or a completed run starts fresh; an incomplete run resumes when its last step is within 30 minutes, while an older run starts fresh. Starting fresh with the existing findings injected as a manifest summary avoids relying on stale partial state while retaining useful previous work. Tests cover 1, 29, 30, and 31-minute cases. Fork isolation is implemented in `shift_monitor/fork.py`: `fork_for_hypothesis()` copies the main hot state into a separate folder for each hypothesis, and each fork writes only to its own `scratchpad.jsonl`. The `merge_findings()` function appends fork findings to the main scratchpad without replacing existing findings. The test `test_fork_for_hypothesis_copies_state_without_mutating_base` proves the original hot state remains unchanged; `test_two_forks_produce_independent_scratchpads` proves the forks do not contaminate each other; and `test_merge_findings_appends_without_rewriting_existing` verifies that existing main findings are preserved while fork findings are appended. Evidence: `shift_monitor/recovery.py`, `shift_monitor/fork.py`, `tests/test_us04_fork_scratchpad.py`, and `evidence/pytest-output.txt`.
 
 **13. Hot state.**
 
