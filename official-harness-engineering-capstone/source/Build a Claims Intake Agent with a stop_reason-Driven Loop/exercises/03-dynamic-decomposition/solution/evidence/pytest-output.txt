@@ -2,6 +2,7 @@
 platform linux -- Python 3.10.14, pytest-9.2.0, pluggy-1.7.0
 rootdir: /voc/work/cd15315-Claude-AI-Engineer-Harness-Engineering/Build a Claims Intake Agent with a stop_reason-Driven Loop/exercises/03-dynamic-decomposition/solution
 configfile: pyproject.toml
+testpaths: tests
 plugins: anyio-4.10.0, langsmith-0.4.27, typeguard-4.3.0, Faker-25.2.0
 collected 30 items
 
@@ -11,4 +12,4 @@ tests/test_loop.py .....                                                 [ 56%]
 tests/test_run_backstop.py .                                             [ 60%]
 tests/test_tools.py ............                                         [100%]
 
-============================== 30 passed in 1.20s ==============================
+============================== 30 passed in 1.24s ==============================

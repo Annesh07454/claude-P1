@@ -3,6 +3,7 @@ platform linux -- Python 3.10.14, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python
 cachedir: .pytest_cache
 rootdir: /voc/work/cd15315-Claude-AI-Engineer-Harness-Engineering/Build a Multi-Shift Quality Monitoring System with Claude Orchestration/04-fork-scratchpad/solution
 configfile: pyproject.toml
+testpaths: tests
 plugins: anyio-4.10.0, langsmith-0.4.27, typeguard-4.3.0, Faker-25.2.0
 collecting ... collected 33 items
 
